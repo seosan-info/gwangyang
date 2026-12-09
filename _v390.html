@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>390px 검증</title>
+<style>
+  body{margin:0;font:13px/1.4 system-ui,sans-serif;background:#111;color:#eee}
+  #wrap{width:390px;height:844px;margin:0 auto;background:#fff}
+  iframe{width:390px;height:844px;border:0;display:block}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="fr" src="./index.html"></iframe></div>
+<script>
+window.__done = null;
+const fr = document.getElementById('fr');
+fr.addEventListener('load', () => {
+  const w = fr.contentWindow, d = fr.contentDocument;
+  const errs = [];
+  w.addEventListener('error', e => errs.push('err:' + e.message));
+  w.addEventListener('unhandledrejection', e => errs.push('rej:' + (e.reason && e.reason.message || e.reason)));
+  const tabs = [...d.querySelectorAll('[role=tab]')];
+  const res = { tabs: [], errs: errs };
+  const snap = () => {
+    const t = d.body.innerText;
+    const c = s => (t.match(new RegExp(s, 'g')) || []).length;
+    const over = [...d.querySelectorAll('*')].filter(el => el.getBoundingClientRect().right > 391.5).map(el => el.tagName + '.' + (el.className && el.className.toString().slice(0, 20)));
+    return {
+      tab: (d.querySelector('[role=tab][aria-selected=true]') || {}).innerText || '',
+      scW: d.documentElement.scrollWidth, clW: d.documentElement.clientWidth,
+      cards: d.querySelectorAll('main article.card').length,
+      undef: c('undefined'), nul: c('null'), nan: c('NaN'),
+      badCards: [...d.querySelectorAll('main article.card')].filter(x => /undefined|null|NaN/.test(x.innerText)).length,
+      over: over.length, overSample: over.slice(0, 4)
+    };
+  };
+  const step = i => {
+    if (i >= tabs.length) { res.done = true; window.__done = res; return; }
+    tabs[i].click();
+    setTimeout(() => { res.tabs.push(snap()); step(i + 1); }, 500);
+  };
+  setTimeout(() => step(0), 800);
+});
+</script>
+</body>
+</html>
