@@ -6,7 +6,7 @@
 <title>390px 검증</title>
 <style>
   body{margin:0;font:13px/1.4 system-ui,sans-serif;background:#111;color:#eee}
-  #wrap{width:390px;height:844px;margin:0 auto;background:#fff}
+  #wrap{width:390px;height:844px;margin:0 auto;background:#fff;visibility:hidden}
   iframe{width:390px;height:844px;border:0;display:block}
 </style>
 </head>
@@ -20,27 +20,32 @@ fr.addEventListener('load', () => {
   const errs = [];
   w.addEventListener('error', e => errs.push('err:' + e.message));
   w.addEventListener('unhandledrejection', e => errs.push('rej:' + (e.reason && e.reason.message || e.reason)));
-  const tabs = [...d.querySelectorAll('[role=tab]')];
-  const res = { tabs: [], errs: errs };
+  const res = { tabs: [], errs: errs, done: false };
+  const cntTabs = () => d.querySelectorAll('[role=tab]').length;
   const snap = () => {
     const t = d.body.innerText;
     const c = s => (t.match(new RegExp(s, 'g')) || []).length;
-    const over = [...d.querySelectorAll('*')].filter(el => el.getBoundingClientRect().right > 391.5).map(el => el.tagName + '.' + (el.className && el.className.toString().slice(0, 20)));
+    const cards = [...d.querySelectorAll('main article.card')];
+    const over = [...d.querySelectorAll('main *')].filter(el => el.getBoundingClientRect().right > 391.5)
+      .map(el => el.tagName + '.' + (el.className || '').toString().slice(0, 18));
+    const kidSample = [...d.querySelectorAll('main article.card')].filter(x => x.dataset.cat === 'kids').slice(0, 2)
+      .map(x => x.innerText.replace(/\s+/g, ' ').slice(0, 90));
     return {
       tab: (d.querySelector('[role=tab][aria-selected=true]') || {}).innerText || '',
       scW: d.documentElement.scrollWidth, clW: d.documentElement.clientWidth,
-      cards: d.querySelectorAll('main article.card').length,
+      cards: cards.length,
       undef: c('undefined'), nul: c('null'), nan: c('NaN'),
-      badCards: [...d.querySelectorAll('main article.card')].filter(x => /undefined|null|NaN/.test(x.innerText)).length,
-      over: over.length, overSample: over.slice(0, 4)
+      badCards: cards.filter(x => /undefined|null|NaN/.test(x.innerText)).length,
+      over: over.length, overSample: over.slice(0, 3), kidSample: kidSample
     };
   };
   const step = i => {
-    if (i >= tabs.length) { res.done = true; window.__done = res; return; }
-    tabs[i].click();
-    setTimeout(() => { res.tabs.push(snap()); step(i + 1); }, 500);
+    if (i >= cntTabs()) { res.done = true; window.__done = res; return; }
+    const el = d.querySelectorAll('[role=tab]')[i];
+    if (el) el.click();
+    setTimeout(() => { res.tabs.push(snap()); step(i + 1); }, 900);
   };
-  setTimeout(() => step(0), 800);
+  setTimeout(() => step(0), 1200);
 });
 </script>
 </body>
