@@ -4477,10 +4477,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
   </div>
 </div>
 <script>
-/* 상단 복귀 버튼: ?me=1 로 들어온 경우 허브로도 me=1 을 넘긴다 */
+/* 상단 복귀 버튼: ?me=1 로 들어온 경우 허브로도 me=1 을 넘긴다.
+   주소에서 me=1 이 지워진 뒤(history.replaceState)에도 이 기기가 조회수 제외 상태면 유지한다. */
 (function(){
   try {
-    if (/[?&]me=1/.test(location.search)) {
+    var meOn = /[?&]me=1/.test(location.search) || (typeof statOff === 'function' && statOff());
+    if (meOn) {
       var b = document.getElementById('hubBtn');
       if (b) b.href = 'https://seosan-info.github.io/jeonnam/?me=1';
     }
